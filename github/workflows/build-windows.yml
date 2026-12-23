@@ -1,0 +1,28 @@
+name: Build Agean Breeze for Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Configure (downloads JUCE)
+        run: cmake -B build -A x64
+
+      - name: Build the VST3 and the standalone app
+        run: cmake --build build --config Release --target AgeanBreeze_VST3 AgeanBreeze_Standalone --parallel
+
+      - name: Upload the finished plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: AgeanBreeze-Windows
+          path: |
+            build/AgeanBreeze_artefacts/Release/VST3/
+            build/AgeanBreeze_artefacts/Release/Standalone/
+          if-no-files-found: error
